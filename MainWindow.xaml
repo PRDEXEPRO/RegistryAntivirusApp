@@ -1,0 +1,182 @@
+<Window x:Class="Antivirus.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Registry Antivirus" Height="750" Width="1200"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Başlık -->
+        <TextBlock Grid.Row="0" Text="Registry Tabanlı Antivirus" 
+                   FontSize="24" FontWeight="Bold" 
+                   HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+        <!-- Kontrol Butonları -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" 
+                    HorizontalAlignment="Center" Margin="0,0,0,20">
+            <Button Name="btnScan" Content="Taramayı Başlat" 
+                    Width="150" Height="40" Margin="5"
+                    Click="BtnScan_Click" FontSize="14"/>
+            <Button Name="btnClean" Content="Tehlikeleri Temizle" 
+                    Width="150" Height="40" Margin="5"
+                    Click="BtnClean_Click" FontSize="14"
+                    IsEnabled="False"/>
+            <Button Name="btnStop" Content="Durdur" 
+                    Width="150" Height="40" Margin="5"
+                    Click="BtnStop_Click" FontSize="14"
+                    IsEnabled="False"/>
+        </StackPanel>
+
+        <!-- İlerleme Çubuğu ve Durum -->
+        <StackPanel Grid.Row="2" Orientation="Vertical" Margin="0,0,0,10">
+            <ProgressBar Name="progressBar" 
+                         Height="30" Margin="0,0,0,5"
+                         Visibility="Collapsed"/>
+            <TextBlock Name="statusText" 
+                       Text="Hazır. Taramayı başlatmak için 'Taramayı Başlat' butonuna tıklayın."
+                       FontSize="12"/>
+        </StackPanel>
+
+        <!-- Sekmeli Görünüm -->
+        <TabControl Name="resultsTabControl" Grid.Row="3">
+            <!-- Tehditler Sekmesi -->
+            <TabItem Header="Tehditler" Name="tabThreats">
+                <Grid>
+                    <DataGrid Name="threatsGrid" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              SelectionMode="Extended"
+                              CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridCheckBoxColumn Header="Seç" Binding="{Binding IsSelected}" Width="50"/>
+                            <DataGridTextColumn Header="Kayıt Defteri Yolu" 
+                                                Binding="{Binding RegistryPath}" Width="300"/>
+                            <DataGridTextColumn Header="Anahtar Adı" 
+                                                Binding="{Binding KeyName}" Width="200"/>
+                            <DataGridTextColumn Header="Değer" 
+                                                Binding="{Binding Value}" Width="200"/>
+                            <DataGridTextColumn Header="Tehdit Türü" 
+                                                Binding="{Binding Type}" Width="150"/>
+                            <DataGridTextColumn Header="Önem Derecesi" 
+                                                Binding="{Binding Severity}" Width="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="Red"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Severity}" Value="Low">
+                                                <Setter Property="Foreground" Value="Orange"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="Medium">
+                                                <Setter Property="Foreground" Value="DarkOrange"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="High">
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="Critical">
+                                                <Setter Property="Foreground" Value="DarkRed"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Açıklama" 
+                                                Binding="{Binding Description}" Width="*"/>
+                            <DataGridTemplateColumn Header="İşlem" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Atla" 
+                                                Click="BtnSkip_Click"
+                                                Tag="{Binding}"
+                                                Margin="2"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Temiz Dosyalar Sekmesi -->
+            <TabItem Header="Temiz Dosyalar" Name="tabClean">
+                <Grid>
+                    <DataGrid Name="cleanGrid" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Kayıt Defteri Yolu" 
+                                                Binding="{Binding RegistryPath}" Width="300"/>
+                            <DataGridTextColumn Header="Anahtar Adı" 
+                                                Binding="{Binding KeyName}" Width="200"/>
+                            <DataGridTextColumn Header="Değer" 
+                                                Binding="{Binding Value}" Width="200"/>
+                            <DataGridTextColumn Header="Tür" 
+                                                Binding="{Binding Type}" Width="150"/>
+                            <DataGridTextColumn Header="Açıklama" 
+                                                Binding="{Binding Description}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Atlanan Dosyalar Sekmesi -->
+            <TabItem Header="Atlanan Dosyalar" Name="tabSkipped">
+                <Grid>
+                    <DataGrid Name="skippedGrid" 
+                              AutoGenerateColumns="False" 
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Kayıt Defteri Yolu" 
+                                                Binding="{Binding RegistryPath}" Width="300"/>
+                            <DataGridTextColumn Header="Anahtar Adı" 
+                                                Binding="{Binding KeyName}" Width="200"/>
+                            <DataGridTextColumn Header="Değer" 
+                                                Binding="{Binding Value}" Width="200"/>
+                            <DataGridTextColumn Header="Tehdit Türü" 
+                                                Binding="{Binding Type}" Width="150"/>
+                            <DataGridTextColumn Header="Önem Derecesi" 
+                                                Binding="{Binding Severity}" Width="120"/>
+                            <DataGridTextColumn Header="Açıklama" 
+                                                Binding="{Binding Description}" Width="*"/>
+                            <DataGridTemplateColumn Header="İşlem" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Geri Al" 
+                                                Click="BtnRestore_Click"
+                                                Tag="{Binding}"
+                                                Margin="2"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Alt Bilgi -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" 
+                    HorizontalAlignment="Right" Margin="0,10,0,0">
+            <TextBlock Name="threatCount" Text="Tehdit: 0" 
+                       FontSize="12" Margin="0,0,15,0" Foreground="Red"/>
+            <TextBlock Name="cleanCount" Text="Temiz: 0" 
+                       FontSize="12" Margin="0,0,15,0" Foreground="Green"/>
+            <TextBlock Name="skippedCount" Text="Atlanan: 0" 
+                       FontSize="12" Margin="0,0,15,0" Foreground="Orange"/>
+            <TextBlock Name="scanTime" Text="" FontSize="12"/>
+        </StackPanel>
+    </Grid>
+</Window>
